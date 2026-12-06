@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PoE 1 | Exile Trade Notify</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Exile Trade Notify</h1><p>Path of Exile 1 · Faustus · Manual import</p>
+<p>Use only merchant sale data you have obtained legitimately. This tool never connects to GGG, reads cookies, or performs purchases. <a href="https://www.pathofexile.com/trade/history" target="_blank" rel="noopener noreferrer">Open official history</a>.</p>
+<label>League <input id="league" value="Covens" maxlength="100"></label>
+<label>JSON file <input id="file" type="file" accept=".json,application/json"></label>
+<label>Or paste JSON <textarea id="raw" rows="9" placeholder='{"result":[...]}'></textarea></label>
+<button id="preview">Validate and preview</button>
+<pre id="result" aria-live="polite"></pre>
+<label>Private HTTPS server <input id="server" type="url" placeholder="https://your-server.example"></label>
+<label>Server access token (not your PoE session) <input id="token" type="password" autocomplete="off"></label>
+<button id="send" disabled>Import validated sales</button>
+<p>The first snapshot per league is silent. New sales in subsequent imports can trigger push alerts. The token is not stored. Data is sent only to your chosen server after you approve.</p>
+<small>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</small>
+</main><script type="module" src="import.js"></script></body></html>

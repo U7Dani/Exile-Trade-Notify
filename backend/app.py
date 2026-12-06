@@ -13,6 +13,7 @@ TOKEN = os.getenv("APP_TOKEN", "")
 SOURCE_URL = os.getenv("AUTHORIZED_SOURCE_URL", "")
 SOURCE_LEAGUE = os.getenv("SOURCE_LEAGUE", "")
 SOURCE_TOKEN = os.getenv("SOURCE_TOKEN", "")
+SOURCE_APPROVED = os.getenv("SOURCE_APPROVED", "false").lower() == "true"
 POLL_SECONDS = max(60, int(os.getenv("POLL_SECONDS", "300")))
 FIREBASE = os.getenv("FCM_ENABLED", "false").lower() == "true"
 
@@ -120,6 +121,8 @@ def firebase_send(row):
             c.execute("DELETE FROM outbox WHERE token=?",(row["token"],))
 
 def fetch_source():
+    if not SOURCE_APPROVED:
+        raise ValueError("Source approval required")
     if urlparse(SOURCE_URL).scheme != "https" or not SOURCE_LEAGUE:
         raise ValueError("Authorized HTTPS source and league required")
     headers={"Accept":"application/json","User-Agent":"Exile-Trade-Notify/0.1"}
@@ -134,7 +137,7 @@ def fetch_source():
 def worker(stop):
     next_poll=0
     while not stop.is_set():
-        if SOURCE_URL and time.monotonic()>=next_poll:
+        if SOURCE_URL and SOURCE_APPROVED and time.monotonic()>=next_poll:
             next_poll=time.monotonic()+POLL_SECONDS
             try:
                 fetch_source()
@@ -177,7 +180,7 @@ def health():
 def status():
     with db() as c:
         queued=c.execute("SELECT count(*) FROM outbox").fetchone()[0]
-    return {"source_configured":bool(SOURCE_URL),"push_configured":FIREBASE,"pending_notifications":queued}
+    return {"source_configured":bool(SOURCE_URL and SOURCE_APPROVED),"push_configured":FIREBASE,"pending_notifications":queued}
 
 @app.post("/v1/import",dependencies=[Depends(auth)])
 def import_sales(snapshot: Snapshot):

@@ -55,3 +55,10 @@ def test_unregister(client):
     sent=[]
     a.deliver_once(sent.append)
     assert not sent
+
+
+def test_automatic_source_disabled_without_approval(monkeypatch):
+    monkeypatch.setattr(a,"SOURCE_APPROVED",False)
+    monkeypatch.setattr(a,"SOURCE_URL","https://example.com/sales")
+    with pytest.raises(ValueError,match="approval"):
+        a.fetch_source()

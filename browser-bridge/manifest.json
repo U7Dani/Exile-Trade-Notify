@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Exile Trade Notify - PoE 1 Import",
+  "version": "0.2.0",
+  "description": "Manually import your own authorized PoE 1 merchant sales into your private server.",
+  "action": {
+    "default_title": "Open sale importer"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
+}
