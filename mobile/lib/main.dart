@@ -134,6 +134,23 @@ class _HomeState extends State<Home> {
       await refresh();
     } catch(e){if(mounted) setState(()=>status=e.toString());}
   }
+  Future<void> importSnapshot() async {
+    final controller=TextEditingController();
+    final raw=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(
+      title:const Text('Import authorized sale snapshot'),
+      content:TextField(controller:controller,maxLines:8,decoration:const InputDecoration(hintText:'Paste snapshot JSON')),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,controller.text),child:const Text('Import'))],
+    ));
+    controller.dispose();
+    if(raw==null || !mounted) return;
+    try{
+      final body=Map<String,dynamic>.from(jsonDecode(raw) as Map);
+      final result=await request('POST','/v1/import',body:body);
+      await refresh();
+      if(mounted) setState(()=>status='Imported: ${result['added']} new sales; ${result['queued']} notifications');
+    }catch(e){if(mounted)setState(()=>status=e.toString());}
+  }
   Future<void> enablePush() async {
     try {
       if(!pushReady) throw Exception('This build has no Firebase configuration');
@@ -190,6 +207,8 @@ class _HomeState extends State<Home> {
           FilledButton.tonal(onPressed:enablePush,child:const Text('Enable push notifications')),
           OutlinedButton(onPressed:disablePush,child:const Text('Disable push notifications')),
           Text(pushReady?'Firebase configured':'Firebase not configured in this build'),
+          OutlinedButton(onPressed:importSnapshot,child:const Text('Import sale snapshot')),
+          const Text('This product is not affiliated with or endorsed by Grinding Gear Games.'),
         ]):RefreshIndicator(onRefresh:refresh,child:ListView(physics:const AlwaysScrollableScrollPhysics(),padding:const EdgeInsets.all(16),children:[
           Text('Merchant sales',style:Theme.of(context).textTheme.headlineMedium),
           Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[

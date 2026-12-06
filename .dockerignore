@@ -1,0 +1,6 @@
+.git
+.env
+secrets
+**/*.sqlite*
+**/__pycache__
+mobile

@@ -111,7 +111,7 @@ def firebase_send(row):
     try:
         messaging.send(messaging.Message(
             token=row["token"],
-            notification=messaging.Notification(title="Item sold: "+row["name"][:100],body=f'{row["amount"]} {row["currency"]} | {row["league"]}'),
+            notification=messaging.Notification(title="Item sold: "+row["name"][:100],body=f'{row["amount"]} {row["currency"]} | {row["league"]} | {row["sold_at"][:19].replace("T", " ")} UTC'),
             data={"sale_id":row["sale_id"],"sold_at":row["sold_at"]},
             android=messaging.AndroidConfig(priority="high",notification=messaging.AndroidNotification(tag=row["sale_id"],channel_id="sales"))))
     except messaging.UnregisteredError:
@@ -172,6 +172,12 @@ app=FastAPI(title="Exile Trade Notify",version="0.1.0",lifespan=lifespan,docs_ur
 @app.get("/health")
 def health():
     return {"ok":True}
+
+@app.get("/v1/status",dependencies=[Depends(auth)])
+def status():
+    with db() as c:
+        queued=c.execute("SELECT count(*) FROM outbox").fetchone()[0]
+    return {"source_configured":bool(SOURCE_URL),"push_configured":FIREBASE,"pending_notifications":queued}
 
 @app.post("/v1/import",dependencies=[Depends(auth)])
 def import_sales(snapshot: Snapshot):
