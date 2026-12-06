@@ -1,4 +1,5 @@
-import json, os, re, threading
+import json, os, re, threading, uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from decimal import Decimal
 from fastapi import FastAPI, Request, HTTPException
@@ -81,9 +82,16 @@ def snapshot(s:Snapshot):
         d=read()
         n,status=compare(d["rows"],rows)
         if status=="ambiguous":return {"status":status,"new":[]}
+        # Keep older rows when the newly observed list ends inside the old list.
+        old=d["rows"]
+        overlap=min(len(old),len(rows)-n)
+        if overlap>=3 and list(map(key,rows[n:n+overlap]))==list(map(key,old[:overlap])):
+            rows=rows+old[overlap:]
+        detected=datetime.now(timezone.utc).isoformat()
+        observed=[dict(r,notification_id=uuid.uuid4().hex,detected_at=detected) for r in rows[:n]]
         d["rows"]=rows
         d["source"]="Manual visible history"
-        d["alerts"]=(rows[:n]+d.get("alerts",[]))[:100]
+        d["alerts"]=(observed+d.get("alerts",[]))[:100]
         save(d)
-        return {"status":status,"new":rows[:n]}
+        return {"status":status,"new":observed}
 if __name__=="__main__":uvicorn.run(app,host="127.0.0.1",port=8767,access_log=False)
