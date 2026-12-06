@@ -1,0 +1,15 @@
+.env
+*.sqlite*
+__pycache__/
+.pytest_cache/
+.venv/
+secrets/
+**/google-services.json
+**/GoogleService-Info.plist
+**/key.properties
+*.jks
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/android/
+mobile/ios/
