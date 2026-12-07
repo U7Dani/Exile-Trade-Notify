@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Exile Trade Notify Live (PoE 1)",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Experimental local read-only merchant history bridge. Explicit opt-in; no cookie access.",
   "host_permissions": [
     "http://127.0.0.1:8768/*"
