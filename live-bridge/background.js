@@ -1,0 +1,6 @@
+chrome.storage.local.setAccessLevel({accessLevel:"TRUSTED_CONTEXTS"});
+chrome.runtime.onMessage.addListener((m,s,reply)=>{
+ if(s.id===chrome.runtime.id&&s.url===chrome.runtime.getURL("popup.html")&&["pair","unpair"].includes(m?.type)){(async()=>{try{if(m.type==="pair"){if(typeof m.key!=="string"||m.key.length<32)throw Error();await chrome.storage.local.set({pair:m.key})}else await chrome.storage.local.remove("pair");reply({ok:true})}catch(e){reply({ok:false})}})();return true;}
+ if(s.id!==chrome.runtime.id||!s.url?.startsWith("https://www.pathofexile.com/trade/history")||m?.type!=="exile-sync"){reply({ok:false,error:"Invalid sender"});return false;}
+ (async()=>{try{const {pair}=await chrome.storage.local.get("pair");if(!pair){reply({ok:false,error:"Pair the extension first"});return;}const r=await fetch("http://127.0.0.1:8768/api/sync",{method:"POST",redirect:"error",credentials:"omit",headers:{"Content-Type":"application/json","Authorization":"Bearer "+pair},body:JSON.stringify(m.payload),signal:AbortSignal.timeout(20000)});const d=await r.json();reply(r.ok?{ok:true,data:d}:{ok:false,error:"Local server HTTP "+r.status});}catch(e){reply({ok:false,error:"Local server unavailable"});}})();return true;
+});

@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Exile Trade Notify Live (PoE 1)",
+  "version": "0.3.0",
+  "description": "Experimental local read-only merchant history bridge. Explicit opt-in; no cookie access.",
+  "host_permissions": [
+    "http://127.0.0.1:8768/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.pathofexile.com/trade/history*"
+      ],
+      "js": [
+        "connector.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

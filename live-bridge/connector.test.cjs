@@ -1,0 +1,4 @@
+const test=require("node:test"),assert=require("node:assert/strict"),c=require("./connector.js");
+test("instant seller query",()=>{let q=c.searchBody("A#1");assert.equal(q.query.status.option,"securable");assert.equal(q.query.filters.trade_filters.filters.account.input,"A#1")});
+test("history validated and private fields stripped",()=>{let rows=c.sales({result:[{item_id:"i",time:"2026-12-01T10:00:00Z",price:{amount:10,currency:"chaos"},item:{name:"Belt",account:"not stored"}}]});assert.equal(rows[0].price.amount,"10");assert.equal(rows[0].item.account,undefined);assert.throws(()=>c.sales({result:[{}]}));});
+test("seller exact check and cooldown",()=>{assert.equal(c.listings({result:[{id:"l",item:{id:"i"},listing:{account:{name:"Other"},price:{amount:1,currency:"divine"}}}]},"Mine").length,0);assert.ok(c.backoff(new Headers({"Retry-After":"900"}))>=900000);});
